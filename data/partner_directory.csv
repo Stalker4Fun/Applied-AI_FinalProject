@@ -1,6 +1,9 @@
-name,recipient_type,accepts,priority,note
-Community Meal Hub,night shelter,prepared_hot_meal,1,Call first to confirm immediate hot-meal capacity.
-Neighborhood Food Pantry,food pantry,shelf_stable,1,Best for sealed dry and canned goods.
-Cold Chain Community Fridge,community fridge,refrigerated_perishable,1,Confirm refrigerator space and collection hours.
-Freezer Share Network,mutual-aid freezer,frozen,1,Verify frozen-food intake before transport.
-Family Support Kitchen,community kitchen,prepared_hot_meal,2,Accepts labeled prepared meals when capacity allows.
+name,recipient_type,accepts,priority,location,note
+Community Meal Hub,night shelter,prepared_hot_meal,1,Cebu City,"Call first to confirm immediate hot-meal capacity and evening serving window."
+Neighborhood Food Pantry,food pantry,shelf_stable,1,Cebu City,"Best for sealed dry, boxed, and canned goods with intact labels."
+Cold Chain Community Fridge,community fridge,refrigerated_perishable,1,Cebu City,"Confirm refrigerator space and collection hours before drop-off."
+Freezer Share Network,mutual-aid freezer,frozen,1,Cebu City,"Verify frozen-food intake and insulated transport before drop-off."
+Family Support Kitchen,community kitchen,prepared_hot_meal,2,Mandaue City,"Accepts labeled prepared meals and catering trays when capacity allows."
+Metro Cebu Harvest Pantry,food bank,shelf_stable,2,Mandaue City,"Accepts bulk non-perishable staples, dry rice, pasta, and canned goods."
+Lapu-Lapu Care Refuge,community shelter,prepared_hot_meal,2,Lapu-Lapu City,"Coordinates hot-meal handoffs for evening community distribution; call ahead."
+Harbor Fresh Rescue Hub,cold-storage hub,refrigerated_perishable,2,Lapu-Lapu City,"Equipped for chilled produce, dairy, and ready-to-eat cold trays."
