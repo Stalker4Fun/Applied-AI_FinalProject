@@ -36,6 +36,16 @@ from core import (
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _mock_api_response(status_code: int) -> Mock:
+    return Mock(
+        status_code=status_code,
+        headers={},
+        request=Mock(headers={}),
+        history=[],
+        next_request=None,
+    )
+
+
 class CoreTests(unittest.TestCase):
     def setUp(self):
         df = pd.read_csv(ROOT / "data" / "partner_directory.csv").fillna("")
@@ -212,12 +222,14 @@ class CoreTests(unittest.TestCase):
     # --- API Errors & Local Fallback ---
 
     def test_explains_free_model_limit_without_exposing_error_details(self):
-        error = RateLimitError("no credits", response=Mock(status_code=429, headers={}), body=None)
+        error = RateLimitError("no credits", response=_mock_api_response(429), body=None)
         self.assertIn("free-model limit", friendly_api_error(error))
 
     def test_friendly_errors_for_auth_and_connection(self):
-        auth_err = AuthenticationError("bad key", response=Mock(status_code=401, headers={}), body=None)
-        conn_err = APIConnectionError(request=Mock())
+        auth_err = AuthenticationError(
+            "bad key", response=_mock_api_response(401), body=None
+        )
+        conn_err = APIConnectionError(request=Mock(headers={}))
         self.assertIn("OPENROUTER_API_KEY", friendly_api_error(auth_err))
         self.assertIn("connect to OpenRouter", friendly_api_error(conn_err))
 
@@ -254,7 +266,7 @@ class CoreTests(unittest.TestCase):
 
         bad_req = BadRequestError(
             "Reasoning is mandatory for this endpoint and cannot be disabled.",
-            response=Mock(status_code=400, headers={}),
+            response=_mock_api_response(400),
             body=None,
         )
         ok_resp = Mock(choices=[Mock(message=Mock(content="Verified live rescue plan."))])
@@ -275,7 +287,7 @@ class CoreTests(unittest.TestCase):
     def test_assistant_reply_falls_back_to_gemini_when_openrouter_fails(self):
         from unittest.mock import patch
 
-        rate_err = RateLimitError("busy", response=Mock(status_code=429, headers={}), body=None)
+        rate_err = RateLimitError("busy", response=_mock_api_response(429), body=None)
         openrouter_client = Mock()
         openrouter_client.chat.completions.create.side_effect = rate_err
 
