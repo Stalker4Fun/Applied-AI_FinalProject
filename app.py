@@ -161,9 +161,9 @@ THEME_COLOR_TOKENS: tuple[tuple[str, str, str], ...] = (
     ("segmented-active-text", "#F6F3EC", "#F2EFE9"),
     ("segmented-active-border", "#14261C", "#4BB57D"),
     # Buttons & inputs
-    ("primary-btn-bg", "#C8552D", "#E0734F"),
-    ("primary-btn-hover", "#B14722", "#EC8664"),
-    ("primary-btn-text", "#FFFFFF", "#111312"),
+    ("primary-btn-bg", "#C8552D", "#D65A31"),
+    ("primary-btn-hover", "#B14722", "#E36B42"),
+    ("primary-btn-text", "#FFFFFF", "#FFFFFF"),
     ("input-bg", "#FFFFFF", "#161917"),
     ("input-border", "#D8D2C5", "#323834"),
     ("input-focus-border", "#1B6B44", "#4BB57D"),
@@ -362,10 +362,10 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     }}
     .block-container {{
         max-width: 1580px;
-        padding-top: 2.9rem;
-        padding-bottom: 1.5rem;
-        padding-left: 1.75rem;
-        padding-right: 1.75rem;
+        padding-top: 2.1rem;
+        padding-bottom: 1rem;
+        padding-left: 1.6rem;
+        padding-right: 1.6rem;
     }}
     h1, h2, h3, h4 {{
         color: var(--heading) !important;
@@ -636,9 +636,11 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
         border: 1px solid var(--sidebar-btn-border) !important;
         color: var(--sidebar-btn-text) !important;
         border-radius: 9px !important;
-        font-size: .78rem !important;
+        font-size: .75rem !important;
         font-weight: 600 !important;
-        min-height: 2.15rem !important;
+        min-height: 2.1rem !important;
+        padding-inline: .45rem !important;
+        white-space: nowrap;
         transition: background .15s ease, border-color .15s ease;
     }}
     [data-testid="stSidebar"] .stButton > button:hover,
@@ -655,8 +657,8 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
         opacity: .45;
     }}
     [data-testid="stSidebar"] [data-testid="stButtonGroup"] button {{
-        padding-inline: .35rem !important;
-        font-size: .75rem !important;
+        padding-inline: .25rem !important;
+        font-size: .72rem !important;
     }}
     [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[data-selected],
     [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[data-selected]:hover,
@@ -690,59 +692,50 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     }}
 
     /* === TOP DISPATCH STRIP === */
-    .dispatch-title-row {{
+    .st-key-dispatch_bar [data-testid="stMarkdownContainer"] {{
+        margin-bottom: 0 !important;
+    }}
+    .st-key-dispatch_bar [data-testid="stHorizontalBlock"] {{
+        align-items: center !important;
+    }}
+    .dispatch-header-block {{
         display: flex;
-        align-items: center;
-        gap: .55rem;
-        flex-wrap: wrap;
+        flex-direction: column;
+        justify-content: center;
     }}
     .dispatch-title {{
-        margin: 0;
+        margin: 0 !important;
+        padding: 0 !important;
         font-family: var(--font-display);
-        font-size: 1.5rem;
+        font-size: 1.45rem;
         font-weight: 700;
         letter-spacing: -.035em;
-        line-height: 1.1;
+        line-height: 1.08;
         color: var(--heading);
     }}
-    .loc-pill {{
-        display: inline-flex;
-        align-items: center;
-        gap: .35rem;
-        padding: .18rem .55rem;
-        border-radius: 999px;
-        background: var(--sage-tint);
-        border: 1px solid var(--sage-border);
-        color: var(--green);
-        font-family: var(--font-mono);
-        font-size: .68rem;
-        font-weight: 600;
-        letter-spacing: .04em;
-        text-transform: uppercase;
-    }}
     .dispatch-sub {{
-        margin: .2rem 0 0;
-        font-size: .82rem;
+        margin: .14rem 0 0 !important;
+        font-size: .8rem;
         color: var(--muted);
-        line-height: 1.35;
+        line-height: 1.3;
     }}
     .kpi-strip {{
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: flex-end;
-        gap: .45rem;
+        gap: .4rem;
     }}
     .kpi-pill {{
         display: inline-flex;
         align-items: center;
-        gap: .38rem;
-        padding: .34rem .62rem;
+        gap: .36rem;
+        padding: .34rem .58rem;
         border-radius: 8px;
         background: var(--surface);
         border: 1px solid var(--border-subtle);
         font-family: var(--font-mono);
-        font-size: .71rem;
+        font-size: .69rem;
         line-height: 1;
         color: var(--muted);
         white-space: nowrap;
@@ -750,7 +743,7 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     .kpi-pill b {{
         color: var(--ink);
         font-weight: 700;
-        font-size: .76rem;
+        font-size: .74rem;
     }}
     .kpi-pill.alert {{
         border-color: var(--terracotta-border);
@@ -771,7 +764,7 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     .dispatch-divider {{
         height: 1px;
         background: var(--border-subtle);
-        margin: .65rem 0 .85rem;
+        margin: .45rem 0 .62rem;
     }}
     .popover-kicker {{
         font-family: var(--font-mono);
@@ -824,8 +817,8 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
         justify-content: space-between;
         gap: .5rem;
         flex-wrap: wrap;
-        padding-bottom: .55rem;
-        margin-bottom: .45rem;
+        padding-bottom: .42rem;
+        margin-bottom: .35rem;
         border-bottom: 1px solid var(--border-subtle);
     }}
     .panel-title {{
@@ -885,12 +878,17 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     [data-testid="stDownloadButton"] button[data-testid="stBaseButton-primary"] {{
         background: var(--primary-btn-bg) !important;
         border: 1px solid var(--primary-btn-bg) !important;
-        color: var(--primary-btn-text) !important;
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+        letter-spacing: .01em;
         box-shadow: 0 2px 8px var(--shadow-soft);
     }}
     .stButton > button[kind="primary"] *,
-    .stButton > button[data-testid="stBaseButton-primary"] * {{
-        color: var(--primary-btn-text) !important;
+    .stButton > button[data-testid="stBaseButton-primary"] *,
+    [data-testid="stDownloadButton"] button[kind="primary"] *,
+    [data-testid="stDownloadButton"] button[data-testid="stBaseButton-primary"] * {{
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
     }}
     .stButton > button[kind="primary"]:hover,
     .stButton > button[data-testid="stBaseButton-primary"]:hover,
@@ -1796,7 +1794,7 @@ def render_sidebar(partners: list[Partner], host_theme: str | None = None) -> tu
 
         col_s1, col_s2 = st.columns(2, gap="small")
         with col_s1:
-            if st.button("Load sample", icon=":material/upload_file:", width="stretch"):
+            if st.button("Sample", icon=":material/upload_file:", help="Load sample_inventory.csv", width="stretch"):
                 if SAMPLE_INVENTORY_PATH.exists():
                     process_inventory_bytes(
                         SAMPLE_INVENTORY_PATH.read_bytes(),
@@ -1808,7 +1806,13 @@ def render_sidebar(partners: list[Partner], host_theme: str | None = None) -> tu
                     st.rerun()
         with col_s2:
             has_uploaded = bool(st.session_state.inventory_grouped or st.session_state.uploaded_qa_docs)
-            if st.button("Clear", icon=":material/delete_outline:", width="stretch", disabled=not has_uploaded):
+            if st.button(
+                "Clear",
+                icon=":material/delete_outline:",
+                help="Remove uploaded inventory or document",
+                width="stretch",
+                disabled=not has_uploaded,
+            ):
                 st.session_state.inventory_grouped = None
                 st.session_state.inventory_source_name = ""
                 st.session_state.inventory_error = ""
@@ -1878,15 +1882,16 @@ def render_sidebar(partners: list[Partner], host_theme: str | None = None) -> tu
         chat_export_md = format_chat_history_markdown(st.session_state.messages)
         with act1:
             st.download_button(
-                "Export .md",
+                "Export",
                 data=chat_export_md.encode("utf-8"),
                 file_name="ecobite_chat_history.md",
                 mime="text/markdown",
                 icon=":material/download:",
+                help="Export chat history (.md)",
                 width="stretch",
             )
         with act2:
-            if st.button("Reset Chat", icon=":material/refresh:", width="stretch"):
+            if st.button("Reset", icon=":material/refresh:", help="Clear chat history", width="stretch"):
                 st.session_state.messages = [{"role": "assistant", "content": WELCOME_MESSAGE}]
                 st.session_state.active_item = None
                 st.session_state.active_checklist_key += 1
@@ -2133,7 +2138,7 @@ def render_inventory_and_directory_tab(partners: list[Partner], location: str) -
         st.divider()
     else:
         st.info(
-            "Upload a `.csv` or `.txt` inventory file in the sidebar—or click **Load sample**—to auto-group items into **Immediate Rescue** and **Long-term Storage**."
+            "Upload a `.csv` or `.txt` inventory file in the sidebar—or click **Sample**—to auto-group items into **Immediate Rescue** and **Long-term Storage**."
         )
 
     st.markdown("#### Verified Partner Directory")
@@ -2364,43 +2369,47 @@ def main() -> None:
     pref_count = sum(int(flag) for flag in (urgent, request_boxes, temp_control))
 
     # --- Top Dispatch Strip (Single Compact Row) ---
-    strip_left, strip_mid, strip_right = st.columns([1.45, 2.05, 0.8], gap="small", vertical_alignment="center")
-    with strip_left:
-        st.markdown(
-            f"""
-            <div class="dispatch-title-row">
-                <h1 class="dispatch-title">EcoBite Dispatch</h1>
-                <span class="loc-pill"><span class="kpi-dot green"></span>{html.escape(location)}</span>
-            </div>
-            <p class="dispatch-sub">Surplus food intake, verified partner routing &amp; food-safety dispatch.</p>
-            """,
-            unsafe_allow_html=True,
-        )
-    with strip_mid:
-        batch_dot = "green" if inv_count > 0 else "muted"
-        flag_dot = "terracotta" if pref_count > 0 else "muted"
-        flag_cls = " alert" if pref_count > 0 else ""
-        st.markdown(
-            f"""
-            <div class="kpi-strip">
-                <span class="kpi-pill"><span class="kpi-dot green"></span><b>{len(partners)}</b><span>PARTNERS</span></span>
-                <span class="kpi-pill"><span class="kpi-dot green"></span><b>{html.escape(location)}</b><span>AREA</span></span>
-                <span class="kpi-pill"><span class="kpi-dot {batch_dot}"></span><b>{inv_count}</b><span>BATCH</span></span>
-                <span class="kpi-pill{flag_cls}"><span class="kpi-dot {flag_dot}"></span><b>{pref_count}</b><span>FLAGS</span></span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with strip_right:
-        with st.container(key="demo_popover_wrap"):
-            with st.popover("Live Demo Tests", icon=":material/science:", width="stretch"):
-                st.markdown('<div class="popover-kicker">Going Further · Live Demos</div>', unsafe_allow_html=True)
-                st.caption("Run 1-click verification prompts for RAG, Agentic Tools, and 4-Layer Defenses.")
-                for idx, ((label, sample_text), (icon, hint)) in enumerate(zip(DEMO_PROMPTS, DEMO_PROMPT_META)):
-                    if st.button(label, icon=icon, key=f"demo_trigger_{idx}", width="stretch"):
-                        st.session_state.pending_prompt = sample_text
-                        st.rerun()
-                    st.markdown(f'<div class="demo-hint">{html.escape(hint)}</div>', unsafe_allow_html=True)
+    partner_label = "PARTNER" if len(partners) == 1 else "PARTNERS"
+    batch_label = "BATCH ITEM" if inv_count == 1 else "BATCH ITEMS"
+    flag_label = "SAFETY FLAG" if pref_count == 1 else "SAFETY FLAGS"
+
+    with st.container(key="dispatch_bar"):
+        strip_left, strip_mid, strip_right = st.columns([1.3, 2.4, 0.78], gap="small", vertical_alignment="center")
+        with strip_left:
+            st.markdown(
+                """
+                <div class="dispatch-header-block">
+                    <h1 class="dispatch-title">EcoBite Dispatch</h1>
+                    <p class="dispatch-sub">Surplus food intake, verified partner routing &amp; food-safety dispatch.</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with strip_mid:
+            batch_dot = "green" if inv_count > 0 else "muted"
+            flag_dot = "terracotta" if pref_count > 0 else "muted"
+            flag_cls = " alert" if pref_count > 0 else ""
+            st.markdown(
+                f"""
+                <div class="kpi-strip">
+                    <span class="kpi-pill"><span class="kpi-dot green"></span><b>{len(partners)}</b><span>{partner_label}</span></span>
+                    <span class="kpi-pill"><span class="kpi-dot green"></span><b>{html.escape(location)}</b><span>AREA</span></span>
+                    <span class="kpi-pill"><span class="kpi-dot {batch_dot}"></span><b>{inv_count}</b><span>{batch_label}</span></span>
+                    <span class="kpi-pill{flag_cls}"><span class="kpi-dot {flag_dot}"></span><b>{pref_count}</b><span>{flag_label}</span></span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with strip_right:
+            with st.container(key="demo_popover_wrap"):
+                with st.popover("Live Demo Tests", icon=":material/science:", width="stretch"):
+                    st.markdown('<div class="popover-kicker">Going Further · Live Demos</div>', unsafe_allow_html=True)
+                    st.caption("Run 1-click verification prompts for RAG, Agentic Tools, and 4-Layer Defenses.")
+                    for idx, ((label, sample_text), (icon, hint)) in enumerate(zip(DEMO_PROMPTS, DEMO_PROMPT_META)):
+                        if st.button(label, icon=icon, key=f"demo_trigger_{idx}", width="stretch"):
+                            st.session_state.pending_prompt = sample_text
+                            st.rerun()
+                        st.markdown(f'<div class="demo-hint">{html.escape(hint)}</div>', unsafe_allow_html=True)
 
     st.markdown('<div class="dispatch-divider"></div>', unsafe_allow_html=True)
 
@@ -2441,7 +2450,7 @@ def main() -> None:
                 """,
                 unsafe_allow_html=True,
             )
-            chat_box = st.container(height=470, border=False, autoscroll=True)
+            chat_box = st.container(height=385, border=False, autoscroll=True)
             with chat_box:
                 for message in st.session_state.messages:
                     is_assistant = message["role"] == "assistant"
