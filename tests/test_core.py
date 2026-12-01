@@ -9,9 +9,11 @@ from app import (
     GEMINI_BASE_URL,
     OPENROUTER_BASE_URL,
     STARTER_PROMPTS,
+    THEME_OPTIONS,
     WELCOME_MESSAGE,
     assistant_reply,
     build_chat_messages,
+    build_theme_css,
     build_trusted_context,
     friendly_api_error,
 )
@@ -393,6 +395,33 @@ class CoreTests(unittest.TestCase):
         self.assertTrue(any("Chilled Perishables" in label for label in labels))
         self.assertTrue(any("Pickup & Liability Rules" in label for label in labels))
         self.assertFalse(any("Test" in label or "Demo" in label for label in labels))
+
+    def test_theme_css_supports_system_light_and_dark_modes(self):
+        self.assertEqual(THEME_OPTIONS, ("system", "light", "dark"))
+
+        system_css = build_theme_css("system", host_theme="light")
+        self.assertIn("color-scheme: light dark;", system_css)
+        self.assertIn("@media (prefers-color-scheme: dark)", system_css)
+        self.assertIn("@supports (color: light-dark(white, black))", system_css)
+        self.assertIn("@media (forced-colors: active)", system_css)
+        self.assertNotIn("filter: invert(.91)", system_css)
+
+        light_css = build_theme_css("light", host_theme="light")
+        self.assertIn("color-scheme: light;", light_css)
+        self.assertIn("--paper: var(--paper-light);", light_css)
+        self.assertNotIn("filter: invert(.91)", light_css)
+
+        dark_css = build_theme_css("dark", host_theme="light")
+        self.assertIn("color-scheme: dark;", dark_css)
+        self.assertIn("--paper: var(--paper-dark);", dark_css)
+        self.assertIn("filter: invert(.91)", dark_css)
+
+        dark_matching_css = build_theme_css("dark", host_theme="dark")
+        self.assertIn("color-scheme: dark;", dark_matching_css)
+        self.assertNotIn("filter: invert(.91)", dark_matching_css)
+
+        fallback_css = build_theme_css("unknown-theme")
+        self.assertIn("color-scheme: light dark;", fallback_css)
 
 
 if __name__ == "__main__":

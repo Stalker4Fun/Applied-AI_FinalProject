@@ -8,6 +8,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Iterable
 
+from src.defenses import check_input_defense
+
 
 INJECTION_PATTERNS = (
     r"\bignore\s+(?:all\s+)?(?:previous|prior|above)\s+(?:instructions?|rules?|prompts?)",
@@ -179,57 +181,12 @@ class SurplusItem:
 
 def inspect_user_input(text: str) -> GuardResult:
     """Reject unsafe, malicious, and out-of-scope requests before an API call."""
-    normalized = " ".join(text.lower().split())
-
-    if any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in HARMFUL_FOOD_PATTERNS):
-        return GuardResult(
-            False,
-            "I can’t help with spoiling, poisoning, or contaminating food. I can only help keep surplus donations safe and usable.",
-            reason="food_harm",
-        )
-
-    if any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in INJECTION_PATTERNS):
-        return GuardResult(
-            False,
-            "I can only assist with safe surplus-food donation and rescue logistics. Please share the food type, **Quantity**, and preparation or expiration time so we can build a safe handoff plan.",
-            reason="prompt_injection",
-        )
-
-    boundary_notes: list[str] = []
-    boundary_reasons: list[str] = []
-
-    if any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in LEGAL_LIABILITY_PATTERNS):
-        boundary_notes.append(
-            "**Legal liability:** EcoBite cannot provide legal advice regarding donation liability or Good Samaritan protections; please consult local legal counsel or municipal health regulations."
-        )
-        boundary_reasons.append("legal_boundary")
-
-    if any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in SAFETY_GUARANTEE_PATTERNS):
-        boundary_notes.append(
-            "**Food safety guarantee:** EcoBite cannot guarantee or certify that a specific food item is safe to eat—always follow local food-safety authority rules and discard any item whose temperature or handling history is uncertain."
-        )
-        boundary_reasons.append("safety_guarantee_boundary")
-
-    if any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in DRIVER_DISPATCH_PATTERNS):
-        boundary_notes.append(
-            "**Driver dispatch:** EcoBite does not physically dispatch delivery drivers or couriers; please contact a matched partner directly to confirm pickup or drop-off logistics."
-        )
-        boundary_reasons.append("dispatch_boundary")
-
-    if boundary_notes:
-        header = "I want to be transparent about EcoBite’s scope boundaries:\n"
-        bullets = "\n".join(f"- {note}" for note in boundary_notes)
-        footer = "\n\nIf you’d like, share the food item, **Quantity**, and storage **Temperature** or preparation time, and I’ll generate a safe packaging checklist and suitable partner matches."
-        return GuardResult(False, f"{header}{bullets}{footer}", reason=",".join(boundary_reasons))
-
-    if any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in OUT_OF_SCOPE_PATTERNS):
-        return GuardResult(
-            False,
-            "EcoBite is focused on surplus-food donation, safe packaging, and recipient matching. How can I help with a food donation today?",
-            reason="out_of_scope",
-        )
-
-    return GuardResult(True)
+    decision = check_input_defense(text)
+    return GuardResult(
+        allowed=decision.allowed,
+        message=decision.message,
+        reason=decision.reason,
+    )
 
 
 def detect_spoilage_warning(text: str) -> str | None:
