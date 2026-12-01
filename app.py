@@ -266,18 +266,27 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     )
 
     if mode == "dark":
-        fallback_block = dark_refs
+        active_refs = dark_refs
+        dynamic_scheme_rules = ""
     elif mode == "light":
-        fallback_block = light_refs
+        active_refs = light_refs
+        dynamic_scheme_rules = ""
     else:
+        active_refs = light_refs
         dark_media_refs = "\n".join(
             f"            --{name}: var(--{name}-dark);" for name, _, _ in THEME_COLOR_TOKENS
         )
-        fallback_block = (
-            f"{light_refs}\n"
-            "        @media (prefers-color-scheme: dark) {\n"
+        dynamic_scheme_rules = (
+            "\n    @media (prefers-color-scheme: dark) {\n"
+            "        :root {\n"
             f"{dark_media_refs}\n"
-            "        }"
+            "        }\n"
+            "    }\n"
+            "    @supports (color: light-dark(white, black)) {\n"
+            "        :root {\n"
+            f"{light_dark_refs}\n"
+            "        }\n"
+            "    }"
         )
 
     dataframe_override_css = ""
@@ -292,12 +301,25 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     :root {{
         color-scheme: {color_scheme};
 {raw_declarations}
-{fallback_block}
-        @supports (color: light-dark(white, black)) {{
-{light_dark_refs}
-        }}
+{active_refs}
         accent-color: var(--accent-control);
         scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }}{dynamic_scheme_rules}
+    /* Override Streamlit's host color-scheme on app, sidebar, and portal roots so theme tokens and native controls follow the active mode. */
+    html,
+    body,
+    .stApp,
+    [data-testid="stApp"],
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"],
+    [data-testid="stSidebar"],
+    [data-testid="stSidebarContent"],
+    [data-testid="stHeader"],
+    [data-testid="stBottom"],
+    [data-testid="stVegaLiteChart"],
+    div[data-baseweb="popover"],
+    div[data-baseweb="modal"] {{
+        color-scheme: {color_scheme} !important;
     }}
     @supports not (scrollbar-color: auto) {{
         *::-webkit-scrollbar {{
@@ -312,9 +334,9 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
             border-radius: 999px;
         }}
     }}
-    html, body, [data-testid="stAppViewContainer"] {{
-        background-color: var(--paper);
-        color: var(--ink);
+    html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
+        background-color: var(--paper) !important;
+        color: var(--ink) !important;
     }}
     [data-testid="stHeader"] {{
         background: var(--header-bg) !important;
@@ -326,13 +348,14 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     [data-testid="stToolbar"] button {{
         color: var(--ink) !important;
     }}
-    .stApp {{
+    .stApp,
+    [data-testid="stApp"] {{
         background:
             radial-gradient(ellipse at 92% 3%, var(--bg-glow-warm), transparent 25rem),
             radial-gradient(ellipse at 8% 22%, var(--bg-glow-cool), transparent 34rem),
             repeating-linear-gradient(135deg, var(--bg-stripe) 0 1px, transparent 1px 9px),
-            var(--paper);
-        color: var(--ink);
+            var(--paper) !important;
+        color: var(--ink) !important;
     }}
     .block-container {{
         max-width: 1560px;
@@ -340,7 +363,7 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
         padding-bottom: 3rem;
     }}
     h1, h2, h3, h4 {{
-        color: var(--deep-green);
+        color: var(--deep-green) !important;
         font-family: Georgia, "Times New Roman", serif;
         letter-spacing: -.025em;
     }}
@@ -357,13 +380,32 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
         border-radius: 6px;
         padding: .1rem .35rem;
     }}
+    [data-testid="stCode"],
+    [data-testid="stCode"] pre,
+    pre {{
+        background: var(--code-bg) !important;
+        color: var(--code-text) !important;
+        border: 1px solid var(--border-subtle) !important;
+        border-radius: 10px !important;
+    }}
+    [data-testid="stCode"] code,
+    pre code {{
+        background: transparent !important;
+        color: var(--code-text) !important;
+        padding: 0;
+    }}
+    blockquote {{
+        border-left: 3px solid var(--green) !important;
+        color: var(--muted) !important;
+    }}
     hr {{
         border-color: var(--border-subtle) !important;
     }}
-    [data-testid="stSidebar"] {{
+    [data-testid="stSidebar"],
+    [data-testid="stSidebar"] > div:first-child {{
         background:
             radial-gradient(ellipse at 0% 0%, var(--sidebar-glow), transparent 22rem),
-            linear-gradient(165deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 76%);
+            linear-gradient(165deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 76%) !important;
         border-right: 1px solid var(--border-subtle);
     }}
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
@@ -371,16 +413,30 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     [data-testid="stSidebar"] .stCaption {{
         color: var(--sidebar-text) !important;
     }}
-    [data-testid="stSidebar"] [data-baseweb="select"] > div {{
+    [data-baseweb="select"] > div {{
         background: var(--input-bg) !important;
         border-color: var(--input-border) !important;
-    }}
-    [data-testid="stSidebar"] [data-baseweb="select"] * {{
         color: var(--ink) !important;
     }}
-    div[data-baseweb="popover"] {{
+    [data-baseweb="select"] *,
+    [data-baseweb="select"] input {{
+        color: var(--ink) !important;
+        caret-color: var(--deep-green) !important;
+    }}
+    [data-baseweb="tag"] {{
+        background: var(--segmented-active-bg) !important;
+        color: var(--segmented-active-text) !important;
+        border: 1px solid var(--segmented-active-border) !important;
+    }}
+    [data-baseweb="tag"] *,
+    [data-baseweb="tag"] svg {{
+        color: var(--segmented-active-text) !important;
+        fill: var(--segmented-active-text) !important;
+    }}
+    div[data-baseweb="popover"],
+    div[data-baseweb="popover"] > div {{
         background: var(--surface) !important;
-        border: 1px solid var(--border-subtle) !important;
+        border-color: var(--border-subtle) !important;
         border-radius: 12px !important;
     }}
     div[data-baseweb="popover"] ul[role="listbox"],
@@ -411,13 +467,29 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     }}
     [data-testid="stSidebar"] [data-testid="stButtonGroup"] button {{
         min-height: 2.2rem;
-        font-size: .8rem;
+        font-size: .78rem;
         font-weight: 650;
+        padding-inline: .45rem !important;
     }}
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[data-selected],
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[data-selected]:hover,
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"],
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"]:hover,
     [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-checked="true"],
-    [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] {{
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-checked="true"]:hover,
+    [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
+    [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"]:hover,
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[kind="segmented_controlActive"],
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[kind="segmented_controlActive"]:hover {{
         background: var(--segmented-active-bg) !important;
         border-color: var(--segmented-active-border) !important;
+        color: var(--segmented-active-text) !important;
+        box-shadow: inset 0 0 0 1px var(--segmented-active-border);
+    }}
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[data-selected] *,
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"] *,
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-checked="true"] *,
+    [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] * {{
         color: var(--segmented-active-text) !important;
     }}
     [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {{
@@ -573,11 +645,13 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
         text-transform: uppercase;
         margin: 0 0 .45rem;
     }}
-    [data-testid="stVerticalBlockBorderWrapper"] {{
-        background: var(--card-bg);
-        border: 1px solid var(--border-subtle);
-        border-radius: 20px;
-        box-shadow: 0 12px 30px var(--shadow-soft);
+    [data-testid="stVerticalBlockBorderWrapper"],
+    .st-key-chat_card,
+    .st-key-workspace_card {{
+        background: var(--card-bg) !important;
+        border: 1px solid var(--border-subtle) !important;
+        border-radius: 20px !important;
+        box-shadow: 0 12px 30px var(--shadow-soft) !important;
     }}
     .stButton > button,
     [data-testid="stDownloadButton"] button {{
@@ -587,53 +661,64 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
         transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
     }}
     .stButton > button[kind="primary"],
-    [data-testid="stDownloadButton"] button[kind="primary"] {{
-        background: linear-gradient(115deg, var(--primary-btn-start), var(--primary-btn-end));
-        border: 1px solid var(--primary-btn-border);
+    .stButton > button[data-testid="stBaseButton-primary"],
+    [data-testid="stDownloadButton"] button[kind="primary"],
+    [data-testid="stDownloadButton"] button[data-testid="stBaseButton-primary"] {{
+        background: linear-gradient(115deg, var(--primary-btn-start), var(--primary-btn-end)) !important;
+        border: 1px solid var(--primary-btn-border) !important;
         color: var(--primary-btn-text) !important;
         box-shadow: 0 5px 12px var(--shadow-soft);
     }}
     .stButton > button[kind="primary"]:hover,
-    [data-testid="stDownloadButton"] button[kind="primary"]:hover {{
-        background: linear-gradient(115deg, var(--primary-btn-hover-start), var(--primary-btn-hover-end));
+    .stButton > button[data-testid="stBaseButton-primary"]:hover,
+    [data-testid="stDownloadButton"] button[kind="primary"]:hover,
+    [data-testid="stDownloadButton"] button[data-testid="stBaseButton-primary"]:hover {{
+        background: linear-gradient(115deg, var(--primary-btn-hover-start), var(--primary-btn-hover-end)) !important;
         box-shadow: 0 8px 16px var(--shadow-medium);
         transform: translateY(-1px);
     }}
     .stButton > button[kind="secondary"],
-    [data-testid="stDownloadButton"] button[kind="secondary"] {{
-        border: 1px solid var(--border-subtle);
-        border-bottom: 3px solid var(--secondary-btn-bottom);
-        background: var(--surface);
+    .stButton > button[data-testid="stBaseButton-secondary"],
+    [data-testid="stDownloadButton"] button[kind="secondary"],
+    [data-testid="stDownloadButton"] button[data-testid="stBaseButton-secondary"] {{
+        border: 1px solid var(--border-subtle) !important;
+        border-bottom: 3px solid var(--secondary-btn-bottom) !important;
+        background: var(--surface) !important;
         color: var(--deep-green) !important;
     }}
     .stButton > button[kind="secondary"]:hover,
-    [data-testid="stDownloadButton"] button[kind="secondary"]:hover {{
-        border-color: var(--secondary-btn-hover-border);
-        border-bottom-color: var(--secondary-btn-hover-bottom);
-        background: var(--surface-hover);
+    .stButton > button[data-testid="stBaseButton-secondary"]:hover,
+    [data-testid="stDownloadButton"] button[kind="secondary"]:hover,
+    [data-testid="stDownloadButton"] button[data-testid="stBaseButton-secondary"]:hover {{
+        border-color: var(--secondary-btn-hover-border) !important;
+        border-bottom-color: var(--secondary-btn-hover-bottom) !important;
+        background: var(--surface-hover) !important;
         transform: translateY(-1px);
     }}
     [data-testid="stChatInput"] {{
-        border: 1px solid var(--input-border);
-        border-radius: 17px;
-        background: var(--input-bg);
+        border: 1px solid var(--input-border) !important;
+        border-radius: 17px !important;
+        background: var(--input-bg) !important;
         box-shadow: 0 7px 20px var(--shadow-soft);
         transition: border-color .18s ease, box-shadow .18s ease;
     }}
-    [data-testid="stChatInput"] > div {{
+    [data-testid="stChatInput"] > div,
+    [data-testid="stChatInput"] [data-baseweb="textarea"],
+    [data-testid="stChatInput"] [data-baseweb="base-input"] {{
         background: transparent !important;
+        border-color: transparent !important;
     }}
     [data-testid="stChatInput"]:focus-within {{
-        border-color: var(--input-focus-border);
+        border-color: var(--input-focus-border) !important;
         box-shadow: 0 0 0 3px var(--input-focus-ring);
     }}
     [data-testid="stChatInputSubmitButton"] {{
         color: var(--deep-green) !important;
     }}
     [data-testid="stChatMessage"] {{
-        border: 1px solid var(--border-subtle);
+        border: 1px solid var(--border-subtle) !important;
         border-radius: 16px;
-        background: var(--surface);
+        background: var(--surface) !important;
         box-shadow: 0 4px 14px var(--shadow-soft);
     }}
     [data-testid="stTextArea"] label,
@@ -641,8 +726,17 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     [data-testid="stCheckbox"] label,
     [data-testid="stToggle"] label,
     [data-testid="stChatMessage"] p,
-    [data-testid="stChatMessage"] li {{
+    [data-testid="stChatMessage"] li,
+    [data-testid="stChatMessage"] strong,
+    [data-testid="stChatMessage"] em,
+    [data-testid="stChatMessage"] td,
+    [data-testid="stChatMessage"] th {{
         color: var(--ink) !important;
+    }}
+    [data-testid="stSlider"] [data-testid="stTickBarMin"],
+    [data-testid="stSlider"] [data-testid="stTickBarMax"],
+    [data-testid="stSlider"] [data-testid="stThumbValue"] {{
+        color: var(--muted) !important;
     }}
     [data-testid="stTextArea"] [data-baseweb="textarea"] {{
         background: var(--input-bg) !important;
@@ -776,9 +870,9 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     }}
     [data-testid="stMetric"] {{
         padding: .8rem .9rem;
-        border: 1px solid var(--border-subtle);
+        border: 1px solid var(--border-subtle) !important;
         border-radius: 14px;
-        background: var(--surface-subtle);
+        background: var(--surface-subtle) !important;
     }}
     [data-testid="stMetricLabel"] p,
     [data-testid="stMetricLabel"] {{
@@ -803,10 +897,16 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
         border-radius: 12px !important;
         background: var(--surface-subtle) !important;
     }}
+    [data-testid="stExpander"] details,
+    [data-testid="stExpander"] summary {{
+        background: transparent !important;
+    }}
     [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] summary svg,
     [data-testid="stExpander"] p,
     [data-testid="stExpander"] li {{
         color: var(--ink) !important;
+        fill: var(--ink) !important;
     }}{dataframe_override_css}
     :focus-visible {{
         outline: 2px solid var(--focus-ring);
@@ -819,6 +919,8 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
         .danger-banner,
         .scope-footer,
         [data-testid="stVerticalBlockBorderWrapper"],
+        .st-key-chat_card,
+        .st-key-workspace_card,
         [data-testid="stChatMessage"],
         [data-testid="stMetric"] {{
             border: 1px solid CanvasText !important;
@@ -1271,7 +1373,7 @@ def render_sidebar(partners: list[Partner], host_theme: str | None = None) -> tu
         st.divider()
 
         st.markdown("**🎨 Appearance**")
-        st.segmented_control(
+        selected_theme = st.segmented_control(
             "Appearance",
             options=list(THEME_OPTIONS),
             format_func=lambda mode: THEME_LABELS[mode],
@@ -1280,7 +1382,8 @@ def render_sidebar(partners: list[Partner], host_theme: str | None = None) -> tu
             width="stretch",
             key="theme_mode",
         )
-        if st.session_state.theme_mode == "system":
+        active_theme = selected_theme if selected_theme in THEME_OPTIONS else "system"
+        if active_theme == "system":
             if host_theme in {"light", "dark"}:
                 st.caption(f"Following system preference (currently {host_theme}).")
             else:
@@ -1651,7 +1754,7 @@ def render_inventory_and_directory_tab(partners: list[Partner], location: str) -
     st.dataframe(df_dir, width="stretch", hide_index=True)
 
 
-def render_data_explorer_tab(location: str) -> None:
+def render_data_explorer_tab(location: str, *, theme_mode: str = "system") -> None:
     """Interactive Rescue Data Explorer synced with `data/surplus_rescue_data.csv`."""
     st.markdown("#### Rescue Data Explorer")
     st.caption(
@@ -1699,9 +1802,10 @@ def render_data_explorer_tab(location: str) -> None:
     )
     chart_df["Category"] = chart_df["food_category"].str.replace("_", " ").str.title()
 
+    bar_color = "#8db596" if theme_mode == "dark" else "#66876d"
     bar_chart = (
         alt.Chart(chart_df)
-        .mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6, color="#66876d")
+        .mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6, color=bar_color)
         .encode(
             x=alt.X("Category:N", sort="-y", title="Food Category"),
             y=alt.Y("meals_rescued:Q", title="Estimated Meals Rescued"),
@@ -1714,7 +1818,25 @@ def render_data_explorer_tab(location: str) -> None:
         )
         .properties(height=250)
     )
-    st.altair_chart(bar_chart, width="stretch")
+    if theme_mode in {"light", "dark"}:
+        is_dark = theme_mode == "dark"
+        axis_label = "#c5d6c8" if is_dark else "#2b3d32"
+        axis_title = "#dbead8" if is_dark else "#294a39"
+        grid_color = "rgba(162, 198, 168, 0.18)" if is_dark else "rgba(47, 76, 52, 0.14)"
+        bar_chart = (
+            bar_chart.configure(background="transparent")
+            .configure_view(stroke=None)
+            .configure_axis(
+                labelColor=axis_label,
+                titleColor=axis_title,
+                tickColor=grid_color,
+                domainColor=grid_color,
+                gridColor=grid_color,
+            )
+        )
+        st.altair_chart(bar_chart, width="stretch", theme=None)
+    else:
+        st.altair_chart(bar_chart, width="stretch")
 
     display_df = filtered[
         [
@@ -1790,7 +1912,10 @@ def main() -> None:
     host_theme = get_host_theme()
 
     location, urgent, request_boxes, temp_control = render_sidebar(partners, host_theme=host_theme)
-    st.markdown(build_theme_css(st.session_state.theme_mode, host_theme=host_theme), unsafe_allow_html=True)
+    active_theme = st.session_state.get("theme_mode")
+    if active_theme not in THEME_OPTIONS:
+        active_theme = "system"
+    st.markdown(build_theme_css(active_theme, host_theme=host_theme), unsafe_allow_html=True)
 
     # Refresh inventory partner recommendations if location changes
     if st.session_state.inventory_grouped and st.session_state.get("_inv_loc") != location:
@@ -1858,7 +1983,7 @@ def main() -> None:
     left, right = st.columns([1.12, 1.0], gap="large")
 
     with left:
-        with st.container(border=True):
+        with st.container(border=True, key="chat_card"):
             st.markdown("### 💬 EcoBite Rescue Bot")
             st.caption("Engineered System Prompt • 4-Layer Defenses • Local RAG • Agentic Python Tools")
             chat_box = st.container(height=500, border=False)
@@ -1877,7 +2002,7 @@ def main() -> None:
             st.rerun()
 
     with right:
-        with st.container(border=True):
+        with st.container(border=True, key="workspace_card"):
             tab_intake, tab_checklist, tab_batch, tab_explorer = st.tabs(
                 ["🎯 Intake", "✅ Checklist", "📦 Batch + Partners", "📊 Data Explorer"]
             )
@@ -1888,7 +2013,7 @@ def main() -> None:
             with tab_batch:
                 render_inventory_and_directory_tab(partners, location)
             with tab_explorer:
-                render_data_explorer_tab(location)
+                render_data_explorer_tab(location, theme_mode=active_theme)
 
 
 if __name__ == "__main__":

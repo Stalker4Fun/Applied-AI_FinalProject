@@ -401,23 +401,37 @@ class CoreTests(unittest.TestCase):
 
         system_css = build_theme_css("system", host_theme="light")
         self.assertIn("color-scheme: light dark;", system_css)
+        self.assertIn("color-scheme: light dark !important;", system_css)
         self.assertIn("@media (prefers-color-scheme: dark)", system_css)
         self.assertIn("@supports (color: light-dark(white, black))", system_css)
         self.assertIn("@media (forced-colors: active)", system_css)
+        self.assertIn('button[data-selected]', system_css)
+        self.assertIn('button[aria-pressed="true"]', system_css)
         self.assertNotIn("filter: invert(.91)", system_css)
 
         light_css = build_theme_css("light", host_theme="light")
         self.assertIn("color-scheme: light;", light_css)
+        self.assertIn("color-scheme: light !important;", light_css)
         self.assertIn("--paper: var(--paper-light);", light_css)
+        self.assertNotIn("light-dark(", light_css)
         self.assertNotIn("filter: invert(.91)", light_css)
+
+        light_on_dark_host_css = build_theme_css("light", host_theme="dark")
+        self.assertIn("color-scheme: light !important;", light_on_dark_host_css)
+        self.assertIn("--paper: var(--paper-light);", light_on_dark_host_css)
+        self.assertNotIn("light-dark(", light_on_dark_host_css)
+        self.assertIn("filter: invert(.91)", light_on_dark_host_css)
 
         dark_css = build_theme_css("dark", host_theme="light")
         self.assertIn("color-scheme: dark;", dark_css)
+        self.assertIn("color-scheme: dark !important;", dark_css)
         self.assertIn("--paper: var(--paper-dark);", dark_css)
+        self.assertNotIn("light-dark(", dark_css)
         self.assertIn("filter: invert(.91)", dark_css)
 
         dark_matching_css = build_theme_css("dark", host_theme="dark")
         self.assertIn("color-scheme: dark;", dark_matching_css)
+        self.assertNotIn("light-dark(", dark_matching_css)
         self.assertNotIn("filter: invert(.91)", dark_matching_css)
 
         fallback_css = build_theme_css("unknown-theme")
