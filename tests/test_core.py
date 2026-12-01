@@ -437,6 +437,18 @@ class CoreTests(unittest.TestCase):
         fallback_css = build_theme_css("unknown-theme")
         self.assertIn("color-scheme: light dark;", fallback_css)
 
+    def test_selectbox_css_is_readonly_and_does_not_style_chevron_as_sidebar_button(self):
+        for mode in THEME_OPTIONS:
+            css = build_theme_css(mode, host_theme="light")
+            # Broad sidebar button rule must NOT target internal selectbox chevron buttons
+            self.assertNotIn('[data-testid="stSidebar"] button {', css)
+            self.assertIn('[data-testid="stSelectbox"] button,', css)
+            self.assertIn('div[data-baseweb="select"] input', css)
+            self.assertIn("cursor: pointer !important;", css)
+            self.assertIn("caret-color: transparent !important;", css)
+            self.assertIn("user-select: none !important;", css)
+            self.assertIn('[data-testid="stSelectboxVirtualDropdown"]', css)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import inspect
 import json
 from pathlib import Path
 from typing import Any
@@ -99,6 +100,7 @@ DEMO_PROMPTS = [
 ]
 
 THEME_OPTIONS: tuple[str, ...] = ("system", "light", "dark")
+_SELECTBOX_SUPPORTS_FILTER_MODE: bool = "filter_mode" in inspect.signature(st.selectbox).parameters
 THEME_LABELS: dict[str, str] = {
     "system": "🖥️ System",
     "light": "☀️ Light",
@@ -317,6 +319,8 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     [data-testid="stHeader"],
     [data-testid="stBottom"],
     [data-testid="stVegaLiteChart"],
+    [data-testid="stSelectboxVirtualDropdown"],
+    [data-testid="stMultiSelectDropdown"],
     div[data-baseweb="popover"],
     div[data-baseweb="modal"] {{
         color-scheme: {color_scheme} !important;
@@ -413,55 +417,146 @@ def build_theme_css(theme_mode: str = "system", host_theme: str | None = None) -
     [data-testid="stSidebar"] .stCaption {{
         color: var(--sidebar-text) !important;
     }}
-    [data-baseweb="select"] > div {{
+    [data-testid="stSidebarCollapseButton"] button,
+    [data-testid="stSidebarCollapseButton"] svg {{
+        color: var(--ink) !important;
+    }}
+    /* Read-only dropdown styling for st.selectbox (Streamlit >=1.56 React Aria & legacy BaseWeb) */
+    [data-testid="stSelectbox"] [role="group"],
+    div[data-baseweb="select"] > div {{
+        background: var(--input-bg) !important;
+        border-color: var(--input-border) !important;
+        color: var(--ink) !important;
+        cursor: pointer !important;
+    }}
+    [data-testid="stSelectbox"] [role="group"][data-focus-within] {{
+        border-color: var(--input-focus-border) !important;
+        box-shadow: 0 0 0 3px var(--input-focus-ring);
+    }}
+    [data-testid="stSelectbox"] [role="group"],
+    [data-testid="stSelectbox"] [role="group"] *,
+    [data-testid="stSelectbox"] input,
+    div[data-baseweb="select"],
+    div[data-baseweb="select"] *,
+    div[data-baseweb="select"] input {{
+        color: var(--ink) !important;
+        cursor: pointer !important;
+        caret-color: transparent !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+    }}
+    [data-testid="stSelectbox"] input {{
+        background: transparent !important;
+    }}
+    [data-testid="stSelectbox"] button,
+    [data-testid="stSelectbox"] button:hover,
+    [data-testid="stSelectbox"] button:focus {{
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        color: var(--ink) !important;
+        cursor: pointer !important;
+    }}
+    [data-testid="stSelectbox"] svg,
+    div[data-baseweb="select"] svg {{
+        color: var(--ink) !important;
+        fill: currentColor !important;
+        border: none !important;
+        background: transparent !important;
+        cursor: pointer !important;
+    }}
+    /* Multiselect styling (Streamlit >=1.56 React Aria & legacy BaseWeb tags) */
+    [data-testid="stMultiSelect"] .react-aria-ComboBox > [role="group"] {{
         background: var(--input-bg) !important;
         border-color: var(--input-border) !important;
         color: var(--ink) !important;
     }}
-    [data-baseweb="select"] *,
-    [data-baseweb="select"] input {{
+    [data-testid="stMultiSelect"] input {{
         color: var(--ink) !important;
         caret-color: var(--deep-green) !important;
     }}
+    [data-testid="stMultiSelect"] button,
+    [data-testid="stMultiSelect"] button:hover {{
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        transform: none !important;
+        color: var(--ink) !important;
+        cursor: pointer !important;
+    }}
+    [data-testid="stMultiSelect"] [data-tag],
     [data-baseweb="tag"] {{
         background: var(--segmented-active-bg) !important;
         color: var(--segmented-active-text) !important;
         border: 1px solid var(--segmented-active-border) !important;
     }}
+    [data-testid="stMultiSelect"] [data-tag] *,
+    [data-testid="stMultiSelect"] [data-tag] svg,
     [data-baseweb="tag"] *,
     [data-baseweb="tag"] svg {{
         color: var(--segmented-active-text) !important;
         fill: var(--segmented-active-text) !important;
     }}
+    /* Dropdown popovers (React Aria virtual dropdowns & legacy BaseWeb popovers) */
+    [data-testid="stSelectboxVirtualDropdown"],
+    [data-testid="stMultiSelectDropdown"],
     div[data-baseweb="popover"],
     div[data-baseweb="popover"] > div {{
         background: var(--surface) !important;
-        border-color: var(--border-subtle) !important;
+        border: 1px solid var(--border-subtle) !important;
         border-radius: 12px !important;
     }}
-    div[data-baseweb="popover"] ul[role="listbox"],
-    div[data-baseweb="popover"] li[role="option"] {{
+    [data-testid="stSelectboxVirtualDropdown"] [role="listbox"],
+    [data-testid="stMultiSelectDropdown"] [role="listbox"],
+    div[data-baseweb="popover"] ul[role="listbox"] {{
         background: var(--surface) !important;
-        color: var(--ink) !important;
     }}
-    div[data-baseweb="popover"] li[role="option"]:hover,
-    div[data-baseweb="popover"] li[aria-selected="true"] {{
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"],
+    [data-testid="stMultiSelectDropdown"] [role="option"],
+    div[data-baseweb="popover"] li[role="option"] {{
+        background: transparent !important;
+        color: var(--ink) !important;
+        cursor: pointer !important;
+    }}
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"][data-hovered] [data-item-hl],
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused] [data-item-hl],
+    [data-testid="stMultiSelectDropdown"] [role="option"][data-hovered] [data-item-hl],
+    [data-testid="stMultiSelectDropdown"] [role="option"][data-focused] [data-item-hl],
+    div[data-baseweb="popover"] li[role="option"]:hover {{
         background: var(--surface-hover) !important;
         color: var(--deep-green) !important;
     }}
-    [data-testid="stSidebar"] button {{
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"][aria-selected="true"] [data-item-hl],
+    [data-testid="stMultiSelectDropdown"] [role="option"][aria-selected="true"] [data-item-hl],
+    div[data-baseweb="popover"] li[aria-selected="true"] {{
+        background: var(--segmented-active-bg) !important;
+        color: var(--segmented-active-text) !important;
+    }}
+    /* Scope sidebar button styling to action & segmented-control buttons (never selectbox chevrons or icon buttons) */
+    [data-testid="stSidebar"] .stButton > button,
+    [data-testid="stSidebar"] [data-testid="stDownloadButton"] button,
+    [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button,
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button {{
         background: var(--sidebar-btn-bg) !important;
         border: 1px solid var(--sidebar-btn-border) !important;
         color: var(--sidebar-btn-text) !important;
         border-radius: 12px !important;
         transition: background .18s ease, border-color .18s ease, transform .18s ease;
     }}
-    [data-testid="stSidebar"] button:hover {{
+    [data-testid="stSidebar"] .stButton > button:hover,
+    [data-testid="stSidebar"] [data-testid="stDownloadButton"] button:hover,
+    [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover,
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button:hover {{
         background: var(--sidebar-btn-hover-bg) !important;
         border-color: var(--sidebar-btn-hover-border) !important;
         transform: translateY(-1px);
     }}
-    [data-testid="stSidebar"] button:disabled {{
+    [data-testid="stSidebar"] .stButton > button:disabled,
+    [data-testid="stSidebar"] [data-testid="stDownloadButton"] button:disabled,
+    [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:disabled,
+    [data-testid="stSidebar"] [data-testid="stButtonGroup"] button:disabled {{
         opacity: .52;
         transform: none;
     }}
@@ -1390,7 +1485,8 @@ def render_sidebar(partners: list[Partner], host_theme: str | None = None) -> tu
                 st.caption("Following your browser/OS theme preference.")
         st.divider()
 
-        location = st.selectbox("📍 Location", LOCATIONS, index=0)
+        readonly_select_kwargs: dict[str, Any] = {"filter_mode": None} if _SELECTBOX_SUPPORTS_FILTER_MODE else {}
+        location = st.selectbox("📍 Location", LOCATIONS, index=0, **readonly_select_kwargs)
 
         st.markdown("**📂 Inventory & Document Upload**")
         upload = st.file_uploader(
@@ -1450,6 +1546,7 @@ def render_sidebar(partners: list[Partner], host_theme: str | None = None) -> tu
             format_func=lambda key: MODEL_PRESETS[key],
             label_visibility="collapsed",
             key="model_preset",
+            **readonly_select_kwargs,
         )
         status_text, llm_ready = get_provider_status(get_api_key(), get_gemini_api_key())
         st.caption(f"{'✅' if llm_ready else 'ℹ️'} {status_text}")
